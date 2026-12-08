@@ -1,0 +1,8 @@
+# secrets: your Gemini API key lives here, never commit it
+.env
+# local Python environment and caches
+.venv/
+__pycache__/
+*.pyc
+# the vector database is rebuilt with: python build_index.py
+chroma_db/

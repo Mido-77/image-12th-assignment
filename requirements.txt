@@ -1,0 +1,19 @@
+# Versions tested on Windows 11, Python 3.12 (December 2026)
+
+# Agent framework (same as the lab)
+langgraph==1.2.25
+langchain-core==1.9.2
+# Gemini chat model + Gemini embeddings (free API key from Google AI Studio)
+langchain-google-genai==4.5.4
+# Vector database (runs locally, saved to the chroma_db/ folder)
+chromadb==1.5.9
+langchain-chroma==1.2.0
+# Bonus 1: CLIP image embeddings (runs locally on the CPU, installs PyTorch)
+sentence-transformers==6.3.0
+pillow==13.0.0
+# Bonus 2: web app
+streamlit==1.68.0
+# Helpers
+python-dotenv==1.2.4   # reads the API key from the .env file
+tzdata==2026.6         # time-zone database (Windows has none built in; get_time needs it)
+numpy==2.5.5
