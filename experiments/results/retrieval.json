@@ -1,0 +1,707 @@
+{
+  "chunking": [
+    {
+      "Option": "Whole page (1 chunk per page)",
+      "chunks": 9,
+      "avg chunk chars": 9659,
+      "Hit@1": 0.6666666666666666,
+      "Hit@4": 0.9444444444444444,
+      "MRR@10": 0.7680555555555555,
+      "context tokens": 13241
+    },
+    {
+      "Option": "Fixed size 500 chars, overlap 50",
+      "chunks": 197,
+      "avg chunk chars": 488,
+      "Hit@1": 0.2777777777777778,
+      "Hit@4": 0.75,
+      "MRR@10": 0.4701719576719577,
+      "context tokens": 495
+    },
+    {
+      "Option": "Fixed size 1000 chars, overlap 100",
+      "chunks": 101,
+      "avg chunk chars": 951,
+      "Hit@1": 0.3888888888888889,
+      "Hit@4": 0.8333333333333334,
+      "MRR@10": 0.603968253968254,
+      "context tokens": 961
+    },
+    {
+      "Option": "Recursive splitter 1000, overlap 100",
+      "chunks": 104,
+      "avg chunk chars": 857,
+      "Hit@1": 0.3055555555555556,
+      "Hit@4": 0.8611111111111112,
+      "MRR@10": 0.5689814814814815,
+      "context tokens": 871
+    },
+    {
+      "Option": "Headings, no heading path",
+      "chunks": 92,
+      "avg chunk chars": 955,
+      "Hit@1": 0.9166666666666666,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9583333333333334,
+      "context tokens": 960
+    },
+    {
+      "Option": "Headings + path, max 1000",
+      "chunks": 140,
+      "avg chunk chars": 710,
+      "Hit@1": 0.8055555555555556,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9027777777777778,
+      "context tokens": 720
+    },
+    {
+      "Option": "**Headings + path, max 2000 (ours)**",
+      "chunks": 92,
+      "avg chunk chars": 1007,
+      "Hit@1": 0.9444444444444444,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9722222222222222,
+      "context tokens": 1046
+    },
+    {
+      "Option": "Headings + path, max 4000",
+      "chunks": 78,
+      "avg chunk chars": 1138,
+      "Hit@1": 0.9722222222222222,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9861111111111112,
+      "context tokens": 1307
+    },
+    {
+      "Option": "Headings + path, max 2000, no overlap",
+      "chunks": 92,
+      "avg chunk chars": 972,
+      "Hit@1": 0.9444444444444444,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9722222222222222,
+      "context tokens": 989
+    },
+    {
+      "Option": "Headings + path, max 2000, tiny page intros kept alone",
+      "chunks": 96,
+      "avg chunk chars": 965,
+      "Hit@1": 0.9166666666666666,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9583333333333334,
+      "context tokens": 963
+    }
+  ],
+  "cleaning": [
+    {
+      "Option": "Raw Markdown (no cleaning)",
+      "chunks": 96,
+      "avg chunk chars": 1060,
+      "Hit@1": 0.9166666666666666,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9583333333333334,
+      "context tokens": 1101
+    },
+    {
+      "Option": "**Cleaned (ours)**",
+      "chunks": 92,
+      "avg chunk chars": 1007,
+      "Hit@1": 0.9444444444444444,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9722222222222222,
+      "context tokens": 1046
+    }
+  ],
+  "models": [
+    {
+      "Option": "**gemini-embedding-001 + task types (ours)**",
+      "chunks": 92,
+      "avg chunk chars": 1007,
+      "Hit@1": 0.9444444444444444,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9722222222222222,
+      "context tokens": 1046,
+      "runs": "API",
+      "dims": 3072,
+      "ms per query": 1037
+    },
+    {
+      "Option": "gemini-embedding-001, no task types",
+      "chunks": 92,
+      "avg chunk chars": 1007,
+      "Hit@1": 0.8055555555555556,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9027777777777778,
+      "context tokens": 1009,
+      "runs": "API",
+      "dims": 3072,
+      "ms per query": 935
+    },
+    {
+      "Option": "gemini-embedding-2 + task types",
+      "chunks": 92,
+      "avg chunk chars": 1007,
+      "Hit@1": 0.8333333333333334,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9120370370370371,
+      "context tokens": 1030,
+      "runs": "API",
+      "dims": 3072,
+      "ms per query": 997
+    },
+    {
+      "Option": "bge-base-en-v1.5",
+      "chunks": 92,
+      "avg chunk chars": 1007,
+      "Hit@1": 0.7777777777777778,
+      "Hit@4": 0.9722222222222222,
+      "MRR@10": 0.8796296296296295,
+      "context tokens": 1125,
+      "runs": "local",
+      "dims": 768,
+      "ms per query": 60
+    },
+    {
+      "Option": "bge-small-en-v1.5",
+      "chunks": 92,
+      "avg chunk chars": 1007,
+      "Hit@1": 0.8055555555555556,
+      "Hit@4": 0.9722222222222222,
+      "MRR@10": 0.880787037037037,
+      "context tokens": 1116,
+      "runs": "local",
+      "dims": 384,
+      "ms per query": 32
+    },
+    {
+      "Option": "all-MiniLM-L6-v2",
+      "chunks": 92,
+      "avg chunk chars": 1007,
+      "Hit@1": 0.6944444444444444,
+      "Hit@4": 0.9166666666666666,
+      "MRR@10": 0.7843364197530864,
+      "context tokens": 935,
+      "runs": "local",
+      "dims": 384,
+      "ms per query": 32
+    },
+    {
+      "Option": "BM25 keyword search (no embeddings)",
+      "runs": "local",
+      "dims": "-",
+      "chunks": 92,
+      "Hit@1": 0.5,
+      "Hit@4": 0.6944444444444444,
+      "MRR@10": 0.589891975308642,
+      "context tokens": 1290
+    },
+    {
+      "Option": "Hybrid: Gemini + BM25 (RRF)",
+      "runs": "API+local",
+      "dims": 3072,
+      "chunks": 92,
+      "Hit@1": 0.6666666666666666,
+      "Hit@4": 0.9166666666666666,
+      "MRR@10": 0.783179012345679,
+      "context tokens": 1206
+    }
+  ],
+  "metric_same_order_3072": true,
+  "metrics": [
+    {
+      "Option": "3072 dims, cosine",
+      "avg vector length": 1.0,
+      "Hit@1": 0.9444444444444444,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9722222222222222,
+      "context tokens": 1046
+    },
+    {
+      "Option": "3072 dims, dot",
+      "avg vector length": 1.0,
+      "Hit@1": 0.9444444444444444,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9722222222222222,
+      "context tokens": 1046
+    },
+    {
+      "Option": "3072 dims, l2",
+      "avg vector length": 1.0,
+      "Hit@1": 0.9444444444444444,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9722222222222222,
+      "context tokens": 1046
+    },
+    {
+      "Option": "3072 dims, l1",
+      "avg vector length": 1.0,
+      "Hit@1": 0.8888888888888888,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9444444444444444,
+      "context tokens": 1025
+    },
+    {
+      "Option": "256 dims, cosine",
+      "avg vector length": 0.388,
+      "Hit@1": 0.8611111111111112,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9236111111111112,
+      "context tokens": 1141
+    },
+    {
+      "Option": "256 dims, dot",
+      "avg vector length": 0.388,
+      "Hit@1": 0.4166666666666667,
+      "Hit@4": 0.8888888888888888,
+      "MRR@10": 0.6401234567901234,
+      "context tokens": 967
+    },
+    {
+      "Option": "256 dims, l2",
+      "avg vector length": 0.388,
+      "Hit@1": 0.8611111111111112,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9236111111111112,
+      "context tokens": 1163
+    },
+    {
+      "Option": "256 dims, l1",
+      "avg vector length": 0.388,
+      "Hit@1": 0.8611111111111112,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9305555555555556,
+      "context tokens": 1161
+    }
+  ],
+  "topk": [
+    {
+      "k": 1,
+      "Hit@k": 0.9444444444444444,
+      "all parts found (multi-chunk questions)": 0.0,
+      "context tokens": 277
+    },
+    {
+      "k": 2,
+      "Hit@k": 1.0,
+      "all parts found (multi-chunk questions)": 0.3333333333333333,
+      "context tokens": 543
+    },
+    {
+      "k": 3,
+      "Hit@k": 1.0,
+      "all parts found (multi-chunk questions)": 1.0,
+      "context tokens": 794
+    },
+    {
+      "k": 4,
+      "Hit@k": 1.0,
+      "all parts found (multi-chunk questions)": 1.0,
+      "context tokens": 1046
+    },
+    {
+      "k": 5,
+      "Hit@k": 1.0,
+      "all parts found (multi-chunk questions)": 1.0,
+      "context tokens": 1317
+    },
+    {
+      "k": 6,
+      "Hit@k": 1.0,
+      "all parts found (multi-chunk questions)": 1.0,
+      "context tokens": 1588
+    },
+    {
+      "k": 7,
+      "Hit@k": 1.0,
+      "all parts found (multi-chunk questions)": 1.0,
+      "context tokens": 1808
+    },
+    {
+      "k": 8,
+      "Hit@k": 1.0,
+      "all parts found (multi-chunk questions)": 1.0,
+      "context tokens": 2075
+    },
+    {
+      "k": 9,
+      "Hit@k": 1.0,
+      "all parts found (multi-chunk questions)": 1.0,
+      "context tokens": 2323
+    },
+    {
+      "k": 10,
+      "Hit@k": 1.0,
+      "all parts found (multi-chunk questions)": 1.0,
+      "context tokens": 2597
+    }
+  ],
+  "multi_chunk_questions": [
+    "How do I add a page to the navigation?",
+    "How do I add my own stylesheet to the site?",
+    "How can I put a title and other metadata at the top of a Markdown file?"
+  ],
+  "dims": [
+    {
+      "Option": "3072 dims",
+      "dims": 3072,
+      "KB per vector": 12.0,
+      "index size (92 chunks)": "1104 KB",
+      "per 1M chunks": "12.0 GB",
+      "Hit@1": 0.9444444444444444,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9722222222222222,
+      "context tokens": 1046
+    },
+    {
+      "Option": "1536 dims",
+      "dims": 1536,
+      "KB per vector": 6.0,
+      "index size (92 chunks)": "552 KB",
+      "per 1M chunks": "6.0 GB",
+      "Hit@1": 0.8888888888888888,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9444444444444444,
+      "context tokens": 1050
+    },
+    {
+      "Option": "768 dims",
+      "dims": 768,
+      "KB per vector": 3.0,
+      "index size (92 chunks)": "276 KB",
+      "per 1M chunks": "3.0 GB",
+      "Hit@1": 0.9166666666666666,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9583333333333334,
+      "context tokens": 1039
+    },
+    {
+      "Option": "256 dims",
+      "dims": 256,
+      "KB per vector": 1.0,
+      "index size (92 chunks)": "92 KB",
+      "per 1M chunks": "1.0 GB",
+      "Hit@1": 0.8611111111111112,
+      "Hit@4": 1.0,
+      "MRR@10": 0.9236111111111112,
+      "context tokens": 1141
+    },
+    {
+      "Option": "128 dims",
+      "dims": 128,
+      "KB per vector": 0.5,
+      "index size (92 chunks)": "46 KB",
+      "per 1M chunks": "0.5 GB",
+      "Hit@1": 0.8055555555555556,
+      "Hit@4": 1.0,
+      "MRR@10": 0.8912037037037037,
+      "context tokens": 1036
+    }
+  ],
+  "truncation_vs_api_cosine": 1.0000000044242996,
+  "api768_length": 0.5802952116686989,
+  "score_gap": {
+    "on-topic best (mean)": 0.740182638168335,
+    "on-topic best (min)": 0.6772390007972717,
+    "off-topic best (mean)": 0.5800308585166931,
+    "off-topic best (max)": 0.6382620334625244,
+    "off-topic": {
+      "What's today's date?": 0.576514482498169,
+      "Hi, what can you help me with?": 0.6382620334625244,
+      "What is the capital of France?": 0.5438932180404663,
+      "How do I bake a chocolate cake?": 0.5574036836624146,
+      "How do I add a shopping cart to my website?": 0.5840809345245361
+    }
+  },
+  "per_question": [
+    {
+      "question": "How do I add a page to the navigation?",
+      "relevant": [
+        19,
+        79
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Writing your docs > File layout > Configure Pages and Navigation]"
+    },
+    {
+      "question": "How can I host my documentation on GitHub for free?",
+      "relevant": [
+        58
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Deploying your docs > GitHub Pages]"
+    },
+    {
+      "question": "What command do I run to publish a project's docs to GitHub Pages?",
+      "relevant": [
+        59
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Deploying your docs > GitHub Pages > Project Pages]"
+    },
+    {
+      "question": "I bought a domain name. How do I use it for my docs hosted on GitHub?",
+      "relevant": [
+        61
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Deploying your docs > GitHub Pages > Custom Domains]"
+    },
+    {
+      "question": "How do I set the copyright notice shown on my site?",
+      "relevant": [
+        16
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Configuration > Project information > copyright]"
+    },
+    {
+      "question": "Where does the generated HTML go after I build the site?",
+      "relevant": [
+        29
+      ],
+      "rank of first relevant": 2,
+      "top1 section": "[Deploying your docs > Local Files]"
+    },
+    {
+      "question": "How can I change the folder that holds my Markdown source files?",
+      "relevant": [
+        28
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Configuration > Build directories > docs_dir]"
+    },
+    {
+      "question": "How do I make the default theme use dark colors?",
+      "relevant": [
+        1
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Choosing your Theme > mkdocs]"
+    },
+    {
+      "question": "How can readers switch between light and dark mode themselves?",
+      "relevant": [
+        1
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Choosing your Theme > mkdocs]"
+    },
+    {
+      "question": "How do I add my own stylesheet to the site?",
+      "relevant": [
+        30,
+        52
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Customizing Your Theme > Using the docs_dir]"
+    },
+    {
+      "question": "Can I add custom JavaScript to every page?",
+      "relevant": [
+        31
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Configuration > Build directories > extra_javascript]"
+    },
+    {
+      "question": "How do I make the build stop when there is a warning?",
+      "relevant": [
+        36
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Configuration > Live Reloading > strict]"
+    },
+    {
+      "question": "What address and port does the local preview server use?",
+      "relevant": [
+        37
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Configuration > Live Reloading > dev_addr]"
+    },
+    {
+      "question": "How do I keep some files out of the built site entirely?",
+      "relevant": [
+        21
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Configuration > Documentation layout > exclude_docs]"
+    },
+    {
+      "question": "How can I have draft pages that show while I edit but are not published?",
+      "relevant": [
+        22
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Configuration > Documentation layout > draft_docs]"
+    },
+    {
+      "question": "How do I turn on extra Markdown features such as admonitions?",
+      "relevant": [
+        38
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Configuration > Formatting options > markdown_extensions]"
+    },
+    {
+      "question": "Can a value in mkdocs.yml come from an environment variable?",
+      "relevant": [
+        46
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Configuration > Special YAML tags > Environment variables]"
+    },
+    {
+      "question": "Several of my sites share the same settings. Can they use one common config file?",
+      "relevant": [
+        48
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Configuration > Configuration Inheritance]"
+    },
+    {
+      "question": "How do I install MkDocs?",
+      "relevant": [
+        70
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[MkDocs Installation > Installing MkDocs]"
+    },
+    {
+      "question": "What software do I need before I can install MkDocs?",
+      "relevant": [
+        67
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[MkDocs Installation > Requirements]"
+    },
+    {
+      "question": "How do I link from one page of my docs to another page?",
+      "relevant": [
+        83
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Writing your docs > Writing with Markdown > Internal links > Linking to pages]"
+    },
+    {
+      "question": "How do I include a picture in one of my pages?",
+      "relevant": [
+        85
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Writing your docs > Writing with Markdown > Internal links > Linking to images and media]"
+    },
+    {
+      "question": "How can I put a title and other metadata at the top of a Markdown file?",
+      "relevant": [
+        87,
+        88
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Writing your docs > Writing with Markdown > Meta-Data]"
+    },
+    {
+      "question": "How do I make a table in a page?",
+      "relevant": [
+        90
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Writing your docs > Writing with Markdown > Tables]"
+    },
+    {
+      "question": "How do I write a block of code without indenting it?",
+      "relevant": [
+        91
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Writing your docs > Writing with Markdown > Fenced code blocks]"
+    },
+    {
+      "question": "How do I replace just one part of the theme's HTML template?",
+      "relevant": [
+        55
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Customizing Your Theme > Using the theme custom_dir > Overriding Template Blocks]"
+    },
+    {
+      "question": "How do I show the theme's interface in French?",
+      "relevant": [
+        74
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Localizing Your Theme > Usage]"
+    },
+    {
+      "question": "How do I add an 'edit this page' link that points to my repository?",
+      "relevant": [
+        11
+      ],
+      "rank of first relevant": 2,
+      "top1 section": "[Configuration > Project information > edit_uri]"
+    },
+    {
+      "question": "Is there a free service other than GitHub that can host my docs?",
+      "relevant": [
+        62
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Deploying your docs > Read the Docs]"
+    },
+    {
+      "question": "How do I get a custom 'page not found' page?",
+      "relevant": [
+        66
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Deploying your docs > 404 Pages]"
+    },
+    {
+      "question": "Can people open the docs from files on their computer, without a web server?",
+      "relevant": [
+        64
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Deploying your docs > Local Files]"
+    },
+    {
+      "question": "How do I change the language used by the built-in search?",
+      "relevant": [
+        44
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Configuration > Formatting options > plugins > Search]"
+    },
+    {
+      "question": "What should I name the file for my homepage?",
+      "relevant": [
+        78
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Writing your docs > File layout > Index pages]"
+    },
+    {
+      "question": "How can I run my own Python code during the build without making a plugin package?",
+      "relevant": [
+        40
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Configuration > Formatting options > hooks]"
+    },
+    {
+      "question": "MkDocs warns that some pages are not in the nav. How do I silence that on purpose?",
+      "relevant": [
+        23
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Configuration > Documentation layout > not_in_nav]"
+    },
+    {
+      "question": "What is the required setting that gives my project its title?",
+      "relevant": [
+        7
+      ],
+      "rank of first relevant": 1,
+      "top1 section": "[Configuration > Project information > site_name]"
+    }
+  ]
+}

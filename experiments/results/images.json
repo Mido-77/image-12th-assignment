@@ -1,0 +1,174 @@
+{
+  "rows": [
+    {
+      "Model": "CLIP ViT-B/32 (local)",
+      "Hit@1": 0.5,
+      "MRR@10": 0.6916666666666667,
+      "score of right image (mean)": 0.3032362163066864,
+      "score of right image (min)": 0.26767808198928833,
+      "best score, no-image questions (max)": 0.286979079246521,
+      "gap (min right - max no-image)": -0.019300997257232666,
+      "ms per query": 7,
+      "best threshold": 0.26767808198928833,
+      "attach accuracy at best threshold": 0.9047619047619048
+    },
+    {
+      "Model": "gemini-embedding-2 (API)",
+      "Hit@1": 0.9,
+      "MRR@10": 0.95,
+      "score of right image (mean)": 0.47842150926589966,
+      "score of right image (min)": 0.42904213070869446,
+      "best score, no-image questions (max)": 0.44166162610054016,
+      "gap (min right - max no-image)": -0.012619495391845703,
+      "ms per query": 556,
+      "best threshold": 0.42904213070869446,
+      "attach accuracy at best threshold": 0.9523809523809523
+    }
+  ],
+  "details": {
+    "CLIP ViT-B/32 (local)": [
+      {
+        "question": "What does the dark mode of the mkdocs theme look like?",
+        "expected": "mkdocs_theme_dark_mode.png",
+        "rank": 1,
+        "top1": "mkdocs_theme_dark_mode.png",
+        "score": 0.3226916193962097
+      },
+      {
+        "question": "Show me the default mkdocs theme in light mode",
+        "expected": "mkdocs_theme_light_mode.png",
+        "rank": 2,
+        "top1": "color_mode_toggle_menu.png",
+        "score": 0.3084733486175537
+      },
+      {
+        "question": "Where is the menu to switch between light, dark and auto color mode?",
+        "expected": "color_mode_toggle_menu.png",
+        "rank": 1,
+        "top1": "color_mode_toggle_menu.png",
+        "score": 0.3056752681732178
+      },
+      {
+        "question": "How do I tick 'Add Python to PATH' in the Windows installer?",
+        "expected": "win-py-install.png",
+        "rank": 1,
+        "top1": "win-py-install.png",
+        "score": 0.3588627576828003
+      },
+      {
+        "question": "What does the readthedocs theme look like?",
+        "expected": "readthedocs.png",
+        "rank": 2,
+        "top1": "mkdocs_theme_light_mode.png",
+        "score": 0.2812464237213135
+      },
+      {
+        "question": "What does the search dialog with results look like?",
+        "expected": "search.png",
+        "rank": 1,
+        "top1": "search.png",
+        "score": 0.281441330909729
+      },
+      {
+        "question": "What does a brand new MkDocs site look like in the browser?",
+        "expected": "screenshot.png",
+        "rank": 3,
+        "top1": "mkdocs_theme_light_mode.png",
+        "score": 0.3462112247943878
+      },
+      {
+        "question": "What files does a new project contain: mkdocs.yml and a docs folder?",
+        "expected": "initial-layout.png",
+        "rank": 3,
+        "top1": "screenshot.png",
+        "score": 0.337169885635376
+      },
+      {
+        "question": "Show a site with several pages and Previous / Next buttons in the top bar",
+        "expected": "multipage.png",
+        "rank": 4,
+        "top1": "color_mode_toggle_menu.png",
+        "score": 0.276980996131897
+      },
+      {
+        "question": "Where does the site name appear in the browser tab and header?",
+        "expected": "site-name.png",
+        "rank": 1,
+        "top1": "site-name.png",
+        "score": 0.27776196599006653
+      }
+    ],
+    "gemini-embedding-2 (API)": [
+      {
+        "question": "What does the dark mode of the mkdocs theme look like?",
+        "expected": "mkdocs_theme_dark_mode.png",
+        "rank": 1,
+        "top1": "mkdocs_theme_dark_mode.png",
+        "score": 0.497172474861145
+      },
+      {
+        "question": "Show me the default mkdocs theme in light mode",
+        "expected": "mkdocs_theme_light_mode.png",
+        "rank": 2,
+        "top1": "mkdocs_theme_dark_mode.png",
+        "score": 0.49044668674468994
+      },
+      {
+        "question": "Where is the menu to switch between light, dark and auto color mode?",
+        "expected": "color_mode_toggle_menu.png",
+        "rank": 1,
+        "top1": "color_mode_toggle_menu.png",
+        "score": 0.4784688651561737
+      },
+      {
+        "question": "How do I tick 'Add Python to PATH' in the Windows installer?",
+        "expected": "win-py-install.png",
+        "rank": 1,
+        "top1": "win-py-install.png",
+        "score": 0.5180385708808899
+      },
+      {
+        "question": "What does the readthedocs theme look like?",
+        "expected": "readthedocs.png",
+        "rank": 1,
+        "top1": "readthedocs.png",
+        "score": 0.4828917384147644
+      },
+      {
+        "question": "What does the search dialog with results look like?",
+        "expected": "search.png",
+        "rank": 1,
+        "top1": "search.png",
+        "score": 0.45951974391937256
+      },
+      {
+        "question": "What does a brand new MkDocs site look like in the browser?",
+        "expected": "screenshot.png",
+        "rank": 1,
+        "top1": "screenshot.png",
+        "score": 0.4977686405181885
+      },
+      {
+        "question": "What files does a new project contain: mkdocs.yml and a docs folder?",
+        "expected": "initial-layout.png",
+        "rank": 1,
+        "top1": "initial-layout.png",
+        "score": 0.4929545819759369
+      },
+      {
+        "question": "Show a site with several pages and Previous / Next buttons in the top bar",
+        "expected": "multipage.png",
+        "rank": 1,
+        "top1": "multipage.png",
+        "score": 0.43829143047332764
+      },
+      {
+        "question": "Where does the site name appear in the browser tab and header?",
+        "expected": "site-name.png",
+        "rank": 1,
+        "top1": "site-name.png",
+        "score": 0.42904213070869446
+      }
+    ]
+  }
+}

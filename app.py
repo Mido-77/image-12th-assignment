@@ -13,7 +13,7 @@ import streamlit as st
 from langchain_core.messages import AIMessage, ToolMessage
 
 from agent import ask, build_agent, text_of
-from config import CHAT_MODEL, CHROMA_DIR, EMBED_MODEL, TEXT_COLLECTION
+from config import CHAT_MODEL, CHROMA_DIR, EMBED_MODEL, IMAGE_MODEL, TEXT_COLLECTION
 
 st.set_page_config(page_title="MkDocs Guide Agent", page_icon="📘")
 
@@ -39,13 +39,13 @@ def show_turn(turn: dict, show_tools: bool):
                 with st.expander(f"🔧 {call['tool']}({json.dumps(call['args'], ensure_ascii=False)})"):
                     st.text(call["result"][:3000])
         for image in turn["images"]:
-            st.image(image["path"], caption=f"img/{image['file']} (CLIP similarity {image['score']})")
+            st.image(image["path"], caption=f"img/{image['file']} (image similarity {image['score']})")
         st.markdown(turn["answer"])
 
 
 # ------------------------------------------------------------------ page ---
 st.title("📘 MkDocs Guide Agent")
-st.caption(f"LangGraph agent · chat `{CHAT_MODEL}` · embeddings `{EMBED_MODEL}` · Chroma · CLIP screenshots")
+st.caption(f"LangGraph agent · chat `{CHAT_MODEL}` · embeddings `{EMBED_MODEL}` · Chroma · screenshots `{IMAGE_MODEL}`")
 
 with st.sidebar:
     st.subheader("Tools")

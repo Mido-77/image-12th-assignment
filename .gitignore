@@ -6,3 +6,7 @@ __pycache__/
 *.pyc
 # the vector database is rebuilt with: python build_index.py
 chroma_db/
+
+# experiment embedding cache (re-created by the scripts)
+experiments/cache/
+experiments/results/*.log

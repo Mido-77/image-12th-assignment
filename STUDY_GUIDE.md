@@ -1,5 +1,7 @@
 # Study guide: how this project works, step by step
 
+> For **why** each choice beats its alternatives (with the numbers), read [DESIGN_DECISIONS.md](DESIGN_DECISIONS.md).
+
 This file is for **understanding and explaining** the project. The README is for the grader.
 Each step answers four questions: **What we did · Why · What it changes in the project · What comes next.**
 
@@ -27,7 +29,7 @@ Each step answers four questions: **What we did · Why · What it changes in the
 
 ```
 OFFLINE (once):   Markdown files ──clean──► chunks ──Gemini embedding──► Chroma (text)
-                  Screenshots ──────────────────────CLIP embedding────► Chroma (images)
+                  Screenshots ──────────────gemini-embedding-2 (multimodal)──► Chroma (images)
 
 ONLINE (each question):
   user ─► agent (Gemini LLM) ─► needs docs? ─► search_mkdocs_docs ─► top 4 chunks + screenshot
@@ -39,7 +41,7 @@ ONLINE (each question):
 
 - The LLM and the text embeddings run on **Google's servers** through the free API. Your laptop only sends text over the internet.
 - **Chroma** is a small database saved in a folder (`chroma_db/`).
-- **CLIP** is a small image model (about 600 MB). On a CPU it embeds the 10 screenshots in a few seconds.
+- The screenshots are embedded by **gemini-embedding-2** on Google's servers too. (CLIP, the local alternative we compared, is a ~600 MB model that runs on a CPU in seconds.)
 
 Colab would work too, but it gives you nothing extra here. It's also worse for the Streamlit app, because Colab can't easily open a web page on `localhost`.
 
@@ -84,14 +86,14 @@ An embedding is **one vector for a whole piece of text**, a kind of "average mea
 | Link URLs (keep the link text) | `[docs_dir](configuration.md#docs_dir)` → `docs_dir` | The URL is noise for the meaning. The text is what a reader sees |
 | Reference-link lines | `[Getting Started]: ../getting-started.md` | Pure addresses, no meaning |
 | HTML tags | `<div class="carousel-item">` | Layout code, not content |
-| Images → their description | `![Add Python to PATH](../img/...)` → `(screenshot: Add Python to PATH)` | The words still help the search; the picture itself goes to CLIP (bonus) |
+| Images → their description | `![Add Python to PATH](../img/...)` → `(screenshot: Add Python to PATH)` | The words still help the search; the picture itself is embedded separately (bonus) |
 | Callout markers normalized | `> NOTE:` → `Note:` and `!!! note "Title"` → `Note: Title` | The markup symbols are noise, but the word "Note"/"Warning" carries meaning |
 | Anchors | `{ #mkdocs-locale }` | Only used to build web links |
 | Bold markers, `---` lines, extra blank lines | `**default**` → `default` | Formatting only |
 | Plugin directives | `::: mkdocs-click` (all of `cli.md`) | It's a placeholder, filled in only when the site is built. It has no text |
 | **Kept as-is:** code blocks and inline code | ```` ```yaml nav: ...``` ```` | **This is often the answer** ("what do I write in mkdocs.yml?") |
 
-**What it changes:** the 9 pages become about 100 clean chunks, each about one topic, each with its source file, section name and a link to the real page on mkdocs.org.
+**What it changes:** the 9 pages become **92** clean chunks, each about one topic, each with its source file, section name and a link to the real page on mkdocs.org.
 
 **Next:** turn each chunk into numbers (an embedding) and store them.
 
@@ -112,16 +114,17 @@ An embedding is **one vector for a whole piece of text**, a kind of "average mea
 - Chroma returns a cosine **distance** = `1 − cosine similarity`. So distance 0 = same meaning. We convert it back: `similarity = 1 − distance`.
 - **HNSW** (the "hnsw" in the setting) is the search index Chroma uses. Instead of comparing the question with every vector, it walks a graph of neighbours and finds the closest ones fast. With 100 chunks it doesn't matter; with a million it does.
 
-### Bonus 1: images with CLIP (a multimodal embedding)
-- **CLIP** (by OpenAI) was trained on 400 million (image, caption) pairs so that **a picture and a sentence describing it get close vectors**. Text and images live in **one shared space**, so a text question can be compared directly with a screenshot.
-- We embed the 10 screenshots with CLIP's image encoder (512 numbers each) into a **second Chroma collection**, `mkdocs_images`.
-- **Why a separate collection?** Gemini vectors (3072 numbers) and CLIP vectors (512) come from two different models: different sizes and different meanings for each number. Comparing them is meaningless, like comparing a temperature with a weight.
-- At question time, the question is also embedded with **CLIP's text encoder** and compared with the screenshots. If the best one passes a similarity threshold (**0.31**), the tool attaches it, and the Streamlit app displays it.
-- **How we picked 0.31:** we tested 10 questions. CLIP's scores bunch together between 0.21 and 0.35, because CLIP learned from everyday photos with captions, not from screenshots of web pages. Off-topic questions ("What's today's date?") still scored about 0.23, and some wrong screenshots scored 0.30. The right matches ("dark mode" → the color-mode screenshots, "Add Python to PATH" → the Windows installer) scored 0.31 to 0.35. So 0.31 keeps the good matches and drops the noise. **This is an honest limitation to mention:** CLIP is weak on screenshots of text-heavy UIs.
-- The `.svg` diagram is skipped: CLIP needs pixels, and an SVG is drawing instructions.
-- *Link to this course:* this is image processing in practice. An image is turned into a feature vector, and we compare vectors with a distance metric, as in classic pattern recognition (nearest neighbour). The difference: the features are learned by a neural network, not hand-made like color histograms or edges.
+### Bonus 1: images with a multimodal embedding (we compared CLIP and gemini-embedding-2)
+- A **multimodal** embedding model puts **pictures and sentences in one shared vector space**: a screenshot of the dark theme and the sentence "dark mode" get close vectors. So a *text* question can be compared directly with an *image*.
+- **CLIP** (OpenAI) was our first try, as the assignment suggests. It was trained with *contrastive learning* on 400 million (photo, caption) pairs: matching pairs are pulled together, the rest pushed apart.
+- **The test** (experiments/run_images.py): 10 questions labelled with the right screenshot. CLIP put the right one first only **5 of 10** times. Its scores all bunch together (about 0.27–0.36), so right and wrong screenshots look alike. Why: CLIP learned from everyday photos and reads text inside images poorly, and our screenshots are web pages full of text.
+- **gemini-embedding-2** (Google, multimodal) got **9 of 10**, so the app uses it. CLIP stays in the code as a switch (`IMAGE_EMBEDDER=clip`) to show the comparison.
+- **Threshold 0.42:** a screenshot is shown only if its similarity is at least 0.42. We didn't guess this: the script tried every threshold on 10 "needs a picture" + 11 "needs no picture" questions and kept the one that decided correctly most often (95%).
+- **Why a separate collection?** Text vectors (gemini-embedding-001) and image vectors (gemini-embedding-2 or CLIP) come from different models: different meanings for each number. Comparing them is meaningless, like comparing a temperature with a weight.
+- The `.svg` diagram is skipped: image models need pixels, and an SVG is drawing instructions.
+- *Link to this course:* this is pattern recognition. An image is turned into a feature vector, and we compare vectors with a distance metric (nearest neighbour). The difference: the features are learned by a neural network, not hand-made like color histograms or edges.
 
-**What it changes:** the project now has "memory of the docs" on disk: about 100 text vectors and 10 image vectors, searchable by meaning.
+**What it changes:** the project now has "memory of the docs" on disk: 92 text vectors and 10 image vectors, searchable by meaning.
 
 **Next:** give the LLM a tool that searches it, and build the agent.
 
@@ -130,7 +133,7 @@ An embedding is **one vector for a whole piece of text**, a kind of "average mea
 ## Step 4. The agent (`agent.py`) → deliverable 6
 
 ### The two tools
-- `search_mkdocs_docs(query)`: embeds the query with Gemini, gets the **top 4** chunks from Chroma, also asks the CLIP collection for a screenshot, and returns them as text, each with its source and link.
+- `search_mkdocs_docs(query)`: embeds the query with Gemini, gets the **top 4** chunks from Chroma, also asks the image collection for a screenshot, and returns them as text, each with its source and link.
   It uses `response_format="content_and_artifact"`: the **content** (text) goes to the LLM; the **artifact** (screenshot paths) is extra data for the app, and the LLM never sees it.
 - `get_time(timezone)`: reads the clock with Python's `datetime` in the requested time zone (e.g. `Africa/Cairo`). On Windows we installed `tzdata`, because Windows has no built-in time-zone database.
 - **The docstring is the instruction manual for the LLM.** `bind_tools` sends the tool's name, its description and its arguments to the model. A vague description gives an agent that doesn't call the tool.
@@ -148,7 +151,8 @@ START → agent ─(tool call?)─ yes → tools → agent → ...
 
 ### Chat model: Gemini Flash
 - Free tier, fast, and good at choosing tools. The lab showed the local 4B model skipping tools or inventing time zones. A bigger model fixes most of that.
-- `temperature=0`: the most likely answer every time, so the results are repeatable for the report.
+- **Temperature left at the default (1.0):** Google recommends this for Gemini 3 models; lower values can make them repeat or loop.
+- `gemini-2.5-flash` (the model I first planned) is no longer offered to new accounts, so we tested the ones your key can use. See DESIGN_DECISIONS.md §11.
 
 ### "Agentic RAG" vs plain RAG (the lab's section 15)
 Plain RAG *always* searches, even for "hi". Here **the LLM decides**: it searches only for MkDocs questions, it **rewrites** the question into a good search phrase (see the traces: "Give me the copyright line..." becomes `search_mkdocs_docs(query="copyright")`), and it can combine tools.
@@ -191,6 +195,6 @@ Plain RAG *always* searches, even for "hi". Here **the LLM decides**: it searche
 - **What is a tool call?** The LLM can't run code. It outputs a structured request (tool name + JSON arguments). LangGraph's ToolNode runs the function and returns the result as a message.
 - **How does the agent know when to use a tool?** From the tool descriptions (docstrings) and the system prompt. It's the model's own decision, which is why we record traces.
 - **Why two Chroma collections?** Different models → different vector spaces → vectors can't be compared.
-- **How does CLIP match text to images?** It was trained with *contrastive learning*: matching (image, caption) pairs are pulled together, non-matching pairs are pushed apart. So both encoders map into one shared space.
-- **Where does each part run?** Gemini (chat + text embeddings): Google's servers. Chroma, CLIP, the agent loop, Streamlit: your laptop.
+- **How does a multimodal model (CLIP, gemini-embedding-2) match text to images?** It was trained with *contrastive learning*: matching (image, caption) pairs are pulled together, non-matching pairs are pushed apart. So both encoders map into one shared space.
+- **Where does each part run?** Gemini (chat + text embeddings): Google's servers. Chroma, the agent loop, Streamlit (and CLIP if you switch to it): your laptop.
 - **Is the key safe?** It's in `.env`, listed in `.gitignore`, so it is never committed. `.env.example` shows the format without a real key.

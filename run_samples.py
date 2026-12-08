@@ -42,7 +42,7 @@ def save_graph(graph):
 def retrieval_report() -> str:
     lines = ["# Retrieval samples (deliverable 5)\n",
              f"Embedding model `{EMBED_MODEL}` + Chroma (cosine). For each question: the top chunks "
-             "Chroma returned, and the best CLIP screenshot if its similarity passed the threshold.\n",
+             "Chroma returned, and the best screenshot if its similarity passed the threshold.\n",
              "The search is run on the raw question here. Inside the agent, the LLM writes its own "
              "search query (see agent_traces.md). For time-only and no-tool questions the agent "
              "does not search at all; they are shown to compare the scores.\n"]
@@ -54,7 +54,7 @@ def retrieval_report() -> str:
             lines.append("```text\n" + hit["text"].replace("```", "'''") + "\n```\n")
         images = search_images(question, k=1, min_score=0)
         for img in images:
-            lines.append(f"Best screenshot: `img/{img['file']}`, CLIP similarity {img['score']} "
+            lines.append(f"Best screenshot: `img/{img['file']}`, image similarity {img['score']} "
                          f"({'attached' if img['score'] >= IMAGE_MIN_SCORE else 'below threshold, not attached'})\n")
     return "\n".join(lines)
 

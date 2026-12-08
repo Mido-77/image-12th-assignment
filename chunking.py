@@ -13,7 +13,7 @@ from pathlib import Path
 
 from langchain_core.documents import Document
 
-from config import DOCS_BASE_URL, DOCS_DIR, MAX_CHUNK_CHARS
+from config import DOCS_BASE_URL, DOCS_DIR, MAX_CHUNK_CHARS, MIN_CHUNK_CHARS
 
 FENCE = re.compile(r"^\s*(```|~~~)")                     # start or end of a code block
 HEADING = re.compile(r"^(#{1,4})\s+(.+?)\s*#*\s*$")       # "# Title" ... "#### Title"
@@ -120,7 +120,7 @@ def _blocks(text: str) -> list[str]:
     return blocks
 
 
-def split_long(text: str, max_chars: int = MAX_CHUNK_CHARS) -> list[str]:
+def split_long(text: str, max_chars: int = MAX_CHUNK_CHARS, overlap: bool = True) -> list[str]:
     """Pack paragraphs into pieces of at most max_chars. Each new piece repeats the last
     paragraph of the previous one (overlap) so an idea cut in two is not lost."""
     if len(text) <= max_chars:
@@ -129,44 +129,55 @@ def split_long(text: str, max_chars: int = MAX_CHUNK_CHARS) -> list[str]:
     for block in _blocks(text):
         if current and len("\n\n".join(current + [block])) > max_chars:
             pieces.append("\n\n".join(current))
-            overlap = current[-1] if len(current[-1]) < max_chars // 3 else None
-            current = [overlap] if overlap else []
+            repeat = current[-1] if overlap and len(current[-1]) < max_chars // 3 else None
+            current = [repeat] if repeat else []
         current.append(block)
     if current:
         pieces.append("\n\n".join(current))
     return pieces
 
 
-def chunk_page(path: Path) -> list[Document]:
+def chunk_page(path: Path, max_chars: int = MAX_CHUNK_CHARS, breadcrumb: bool = True,
+               clean: bool = True, overlap: bool = True, min_chars: int = MIN_CHUNK_CHARS) -> list[Document]:
+    """The options exist for the experiments (experiments/run_retrieval.py), which switch
+    each design choice off to measure what it is worth. The defaults are our final choice."""
     text = path.read_text(encoding="utf-8")
     refs = {m.group(1).lower(): m.group(2) for m in REF_DEFINITION.finditer(text)}
     page_url = DOCS_BASE_URL + ("" if path.stem == "README" else path.stem + "/")
 
-    chunks, heading_path = [], {}
+    chunks, heading_path, carry = [], {}, ""
     for section in split_sections(text):
         level, title = section["level"], section["title"]
         if level:
             heading_path = {lvl: t for lvl, t in heading_path.items() if lvl < level}
             heading_path[level] = title
-        body = clean_markdown("\n".join(section["lines"]), refs)
+        raw_body = "\n".join(section["lines"]).strip()
+        body = clean_markdown(raw_body, refs) if clean else raw_body
         if not body:            # a heading with no text of its own, e.g. "## Project information"
             continue
-        breadcrumb = " > ".join(heading_path[lvl] for lvl in sorted(heading_path)) or path.stem
+        if carry:               # a tiny section before this one is glued to its start
+            body, carry = carry + "\n\n" + body, ""
+        if level <= 1 and len(body) < min_chars:
+            # A tiny page intro ("A guide to installing MkDocs."): alone it would win
+            # searches while holding no answer, so it is glued to the next section.
+            carry = body
+            continue
+        path_text = " > ".join(heading_path[lvl] for lvl in sorted(heading_path)) or path.stem
         url = page_url + (f"#{slugify(title)}" if level > 1 else "")
-        pieces = split_long(body)
+        pieces = split_long(body, max_chars, overlap)
         for i, piece in enumerate(pieces):
             chunks.append(Document(
-                page_content=f"[{breadcrumb}]\n{piece}",
-                metadata={"source": f"user-guide/{path.name}", "section": breadcrumb, "url": url,
+                page_content=f"[{path_text}]\n{piece}" if breadcrumb else piece,
+                metadata={"source": f"user-guide/{path.name}", "section": path_text, "url": url,
                           "part": f"{i + 1}/{len(pieces)}"},
             ))
     return chunks
 
 
-def load_chunks() -> list[Document]:
+def load_chunks(**options) -> list[Document]:
     chunks = []
     for path in sorted(DOCS_DIR.glob("*.md")):
-        chunks.extend(chunk_page(path))
+        chunks.extend(chunk_page(path, **options))
     return chunks
 
 

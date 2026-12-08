@@ -19,17 +19,26 @@ DOCS_BASE_URL = "https://www.mkdocs.org/user-guide/"   # used to build links to 
 # --- Vector database (Chroma, saved to a local folder) ---
 CHROMA_DIR = ROOT / "chroma_db"
 TEXT_COLLECTION = "mkdocs_text"      # Gemini text embeddings of the guide chunks
-IMAGE_COLLECTION = "mkdocs_images"   # CLIP embeddings of the screenshots (bonus 1)
 
 # --- Models ---
-CHAT_MODEL = os.getenv("GEMINI_CHAT_MODEL", "gemini-2.5-flash")
+CHAT_MODEL = os.getenv("GEMINI_CHAT_MODEL", "gemini-3.5-flash")   # chosen in experiments/run_agents.py
 EMBED_MODEL = os.getenv("GEMINI_EMBED_MODEL", "gemini-embedding-001")
-CLIP_MODEL = "clip-ViT-B-32"          # runs locally on the CPU, no API key needed
+EMBED_DIMS = 3072   # full size. 768 is 4x smaller and lost only 1/36 questions at rank 1: worth it at millions
+                    # of chunks, not for our 92 (1.1 MB). See experiments/results/retrieval.md, part 6.
+
+# Bonus 1, screenshots. "gemini" = gemini-embedding-2 (API, multimodal): found the right screenshot
+# 90% of the time vs 50% for CLIP (experiments/results/images.md). "clip" = local CLIP, kept for comparison.
+IMAGE_EMBEDDER = os.getenv("IMAGE_EMBEDDER", "gemini")
+IMAGE_MODEL = {"gemini": "gemini-embedding-2", "clip": "clip-ViT-B-32"}[IMAGE_EMBEDDER]
+IMAGE_COLLECTION = f"mkdocs_images_{IMAGE_EMBEDDER}"   # one collection per model: their vectors can't be mixed
+# Similarity needed before a screenshot is attached, picked in experiments/run_images.py
+# (the threshold that best separates "a screenshot answers this" from "no screenshot needed").
+IMAGE_MIN_SCORE = {"gemini": 0.42, "clip": 0.27}[IMAGE_EMBEDDER]
 
 # --- Chunking ---
 MAX_CHUNK_CHARS = 2000   # sections longer than this are split into smaller pieces
-TOP_K = 4                # how many text chunks the search tool returns
-IMAGE_MIN_SCORE = 0.31   # CLIP text-to-image similarity needed to attach a screenshot (chosen from test scores)
+MIN_CHUNK_CHARS = 100    # a page intro shorter than this is merged into the next section
+TOP_K = 4                # how many text chunks the search tool returns (see experiments, part 5)
 
 
 def output_dir() -> Path:

@@ -1,0 +1,6 @@
+{
+  "vectors": 92,
+  "same top-4 as exact search": 1.0,
+  "exact numpy ms per query": 0.06,
+  "chroma hnsw ms per query": 0.371
+}

@@ -1,22 +1,24 @@
 """Step 2 of RAG: Embed -> Store. Run once (and again whenever the docs change).
 
-    python build_index.py            # text (needs the Gemini key) + images (local CLIP)
-    python build_index.py --images   # only the images, no API key needed
+    python build_index.py            # text + images
+    python build_index.py --images   # only the images
 
-Text chunks  -> Gemini embeddings (3072 numbers each) -> Chroma collection "mkdocs_text"
-Screenshots  -> CLIP image embeddings (512 numbers)   -> Chroma collection "mkdocs_images"
+Text chunks -> gemini-embedding-001, 768 numbers each      -> Chroma collection "mkdocs_text"
+Screenshots -> gemini-embedding-2 (multimodal), 3072 numbers -> Chroma collection "mkdocs_images_gemini"
+               (or CLIP, 512 numbers, with IMAGE_EMBEDDER=clip in .env)
 
 They are two collections because vectors from two different models live in two
-different "spaces": a Gemini vector and a CLIP vector cannot be compared.
+different "spaces": vectors from different models cannot be compared.
+
+Free tier: every text counts as one request, and gemini-embedding-001 allows about
+1000 per day. Building the index uses ~92, which is why we build it ONCE and keep it on disk.
 """
 import sys
 import time
 
-from PIL import Image
-
 from chunking import image_captions, load_chunks
-from config import IMAGE_COLLECTION, IMG_DIR, TEXT_COLLECTION
-from retrieval import COSINE, chroma_client, clip_model, text_store
+from config import IMAGE_COLLECTION, IMAGE_MODEL, IMG_DIR, TEXT_COLLECTION
+from retrieval import COSINE, chroma_client, embed_image, text_store
 
 BATCH = 20   # chunks per request; small batches + waiting keeps us inside the free-tier limits
 
@@ -53,24 +55,30 @@ def build_text_index():
 
 
 def build_image_index():
-    """Bonus 1: CLIP puts images and text in the SAME vector space, so a text question
-    can be compared with a picture directly."""
+    """Bonus 1: a multimodal model puts pictures and text in the SAME vector space,
+    so a text question can be compared with a screenshot directly."""
     captions = image_captions()
-    files = sorted(p for p in IMG_DIR.iterdir() if p.suffix.lower() in {".png", ".jpg", ".jpeg", ".gif"})
-    print(f"Embedding {len(files)} screenshots with CLIP (local, CPU)...")
-    images = [Image.open(p).convert("RGB") for p in files]
-    vectors = clip_model().encode(images, normalize_embeddings=True, batch_size=8)
-
+    files = sorted(p for p in IMG_DIR.iterdir() if p.suffix.lower() in {".png", ".jpg", ".jpeg"})
+    print(f"Embedding {len(files)} screenshots with {IMAGE_MODEL}...")
+    vectors = []
+    for p in files:
+        for attempt in range(6):
+            try:
+                vectors.append(embed_image(p))
+                break
+            except Exception as error:
+                if "429" not in str(error) and "503" not in str(error):
+                    raise
+                time.sleep(15 * (attempt + 1))
     reset(IMAGE_COLLECTION)
     collection = chroma_client().get_or_create_collection(IMAGE_COLLECTION, metadata=COSINE)
     collection.add(
         ids=[p.name for p in files],
-        embeddings=vectors.tolist(),
+        embeddings=vectors,
         documents=[p.name for p in files],
         metadatas=[{"file": p.name, **captions.get(p.name, {})} for p in files],
     )
-    print(f"Image collection '{IMAGE_COLLECTION}': {collection.count()} vectors "
-          f"({vectors.shape[1]} dimensions)")
+    print(f"Image collection '{IMAGE_COLLECTION}': {collection.count()} vectors ({len(vectors[0])} dimensions)")
     skipped = [p.name for p in IMG_DIR.iterdir() if p not in files]
     if skipped:
         print("  skipped (not a raster image):", ", ".join(skipped))

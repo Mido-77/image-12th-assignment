@@ -64,7 +64,8 @@ TOOLS = [search_mkdocs_docs, get_time]
 # ------------------------------------------------------------------ graph ---
 
 def build_agent(model: str = CHAT_MODEL):
-    llm = ChatGoogleGenerativeAI(model=model, temperature=0, max_retries=6)
+    # No temperature: Google recommends the default (1.0) for Gemini 3 models; lower values can make them loop.
+    llm = ChatGoogleGenerativeAI(model=model, max_retries=6)
     llm_with_tools = llm.bind_tools(TOOLS)     # tells the LLM which tools exist (name, description, args)
 
     def agent(state: MessagesState):
