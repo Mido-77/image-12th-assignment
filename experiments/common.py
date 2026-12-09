@@ -161,7 +161,7 @@ def table(rows: list[dict], columns: list[str]) -> str:
     def fmt(col, v):
         if isinstance(v, float):
             percent = col.startswith("Hit") or "found" in col or "accuracy" in col
-            return f"{v:.0%}" if percent else f"{v:.3f}"
+            return f"{v:.0%}" if percent else (f"{v:.1f}" if "seconds" in col else f"{v:.3f}")
         return str(v)
     lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
     lines += ["| " + " | ".join(fmt(c, r.get(c, "")) for c in columns) + " |" for r in rows]

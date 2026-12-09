@@ -260,20 +260,56 @@ The lab's in-memory store would re-embed the 92 chunks on every start. Chroma em
   UI screenshots much better: **9 of 10 right**.
 - **Threshold:** a screenshot is attached only if its similarity reaches **0.42**. The script tried every possible
   threshold and kept the one that best separates "a screenshot helps" from "no screenshot needed".
+- **The threshold is not perfect, and the samples show it.** Right screenshots score 0.43–0.52, but a question
+  that needs no screenshot can reach 0.44–0.45: the two groups **overlap**. In the sample run,
+  `readthedocs.png` was attached to "deploy to GitHub Pages" (0.443) and to "add a shopping cart" (0.452).
+  Raising the threshold to 0.46 removes those two but also loses 3 of the 10 right screenshots, so 0.42 stays.
+  Ways to improve it: a threshold per image, require a clear margin between the 1st and 2nd image, or let the
+  LLM see the screenshot's caption and decide if it's relevant.
 - CLIP is still in the code (`IMAGE_EMBEDDER=clip` in `.env`) to show the comparison live.
 - *Link to the course:* this is pattern recognition. Each image becomes a feature vector, and a query is matched
   by nearest neighbour with a distance metric. The difference from classic features (color histograms, edges)
   is that the features are learned by a neural network.
 
-## 11. Chat model → see results/agents.md
+## 11. Chat model → gemini-3.5-flash-lite
 
-*To be measured when the free quota resets: each agent question needs one embedding for its search.*
-Candidates (the models this API key can use; `gemini-2.5-flash` is no longer offered to new accounts):
-`gemini-3.5-flash`, `gemini-3.5-flash-lite`, `gemini-3.8-flash`, `gemini-3.1-flash-lite`.
-12 questions, each labelled with the tools it needs: docs only, time only, both, none.
+The chat model is the agent's "brain": it decides **which tool to call, with which arguments**, and writes the answer.
+So we tested exactly that: 12 questions, each labelled with the tools it needs (4 docs only, 3 time only,
+2 both, 3 none). A run is right when the agent calls **exactly** that set of tools.
+Candidates: the models this API key can use (`gemini-2.5-flash` is no longer offered to new accounts).
+
+| Model | right tools (of 12) | avg seconds per question | Free-tier note |
+|---|---|---|---|
+| gemini-3.5-flash | **12** | 39.2 | slow: frequent per-minute limits and waits |
+| **gemini-3.5-flash-lite (ours)** | **12** | **2.8** | fast, no waiting |
+| gemini-3.1-flash-lite | 10 | 16.2 | older generation |
+| gemini-3.8-flash | not measurable | — | only **20 requests per day** free; one agent question needs 2–3 calls |
+
+Full table with every tool call and its arguments: [results/agents.md](experiments/results/agents.md).
+
+**The two mistakes of gemini-3.1-flash-lite** show *why* tool choice matters:
+- *"Give me the `copyright` line for my mkdocs.yml with the current year"*: it called only `get_time` and wrote the
+  line **from memory** without checking the docs. The answer happened to be right, but nothing grounded it.
+- *"How do I add a shopping cart to my MkDocs site?"* (not in the docs): it answered without searching.
+  The 3.5 models **searched first**, found nothing about carts, and said the docs don't cover it. That is the honest answer.
+
+**Decision: gemini-3.5-flash-lite.** It ties the bigger 3.5-flash on correctness (12/12) and is **14× faster**.
+For a chat app, waiting 39 s per question is not acceptable, and a "lite" model is enough here because the hard
+part (finding the right text) is done by retrieval, not by the model's own knowledge.
 
 **Temperature:** left at the model default (1.0), as Google recommends for Gemini 3 models. Lower values can make
-them repeat themselves or loop. To check consistency, we run the same questions on every model.
+them repeat themselves or loop.
+
+> **If asked "Why not the biggest/newest model?"** We measured it: 3.5-flash made the same tool choices, only
+> 14× slower, and 3.8-flash's free tier (20 requests/day) can't even run our 12-question test. In RAG, the
+> model mainly has to pick the tool and summarise retrieved text, so a smaller model is enough.
+>
+> **If asked "How do you know the agent picks the right tools?"** We labelled 12 questions with the tools
+> they need and checked the actual calls, including "both tools" and "no tool" cases. See results/agents.md.
+>
+> **If asked "Is 12 questions enough?"** It's small (one question = 8%), so we only claim that both 3.5 models
+> got every case right and that 3.1-flash-lite made two real mistakes. The speed difference (2.8 s vs 39 s)
+> is large enough to be clear.
 
 ---
 
@@ -283,5 +319,7 @@ them repeat themselves or loop. To check consistency, we run the same questions 
 - **We wrote the questions and labels ourselves.** We avoided the docs' wording on purpose, which favours
   meaning-based search over keyword search (see decision 6).
 - **Mostly one answer per question:** only 3 questions need two chunks, which is why we keep a margin on k.
-- **Free-tier limits** shaped some choices: persistence and caching (decision 9), and one text per request
-  for gemini-embedding-2.
+- **Free-tier limits** shaped some choices: persistence and caching (decision 9), one text per request
+  for gemini-embedding-2, and the chat model (gemini-3.8-flash allows only 20 requests per day).
+- **The agent test ran each question once.** At temperature 1.0, answers vary a little between runs; a second
+  run could flip a borderline case. Speeds depend on Google's load at that moment.

@@ -3,7 +3,7 @@
     python build_index.py            # text + images
     python build_index.py --images   # only the images
 
-Text chunks -> gemini-embedding-001, 768 numbers each      -> Chroma collection "mkdocs_text"
+Text chunks -> gemini-embedding-001, 3072 numbers each     -> Chroma collection "mkdocs_text"
 Screenshots -> gemini-embedding-2 (multimodal), 3072 numbers -> Chroma collection "mkdocs_images_gemini"
                (or CLIP, 512 numbers, with IMAGE_EMBEDDER=clip in .env)
 

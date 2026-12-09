@@ -149,10 +149,16 @@ START → agent ─(tool call?)─ yes → tools → agent → ...
 - **`tools` node (ToolNode)**: runs the Python function and adds the result as a `ToolMessage`. Then it goes **back to the agent**, so the LLM can read the result, call another tool, or answer. That loop is what makes it an *agent* and not a fixed pipeline.
 - **Checkpointer (`InMemorySaver`)**: short-term memory. Messages are saved per `thread_id`, so in the app a follow-up question ("and how do I change its order?") knows the earlier messages.
 
-### Chat model: Gemini Flash
-- Free tier, fast, and good at choosing tools. The lab showed the local 4B model skipping tools or inventing time zones. A bigger model fixes most of that.
+### Chat model: gemini-3.5-flash-lite
+- The chat model is the agent's brain: it picks **which tool, with which arguments**, then writes the answer. The lab showed the local 4B model skipping tools or inventing time zones.
+- We tested 4 Gemini models on 12 questions labelled with the tools they need (docs / time / both / none):
+  - **3.5-flash-lite: 12/12, 2.8 s per question**, our pick.
+  - 3.5-flash: also 12/12, but 39 s per question (14× slower).
+  - 3.1-flash-lite: 10/12. It wrote the `copyright` line from memory without searching the docs, and answered the "shopping cart" question without checking.
+  - 3.8-flash: couldn't be tested, because the free tier allows only 20 requests a day.
+- **Simple way to say it:** "The small model made the same tool choices as the big one, 14 times faster. In RAG the hard part is finding the right text, which retrieval does, so the model doesn't need to be big."
 - **Temperature left at the default (1.0):** Google recommends this for Gemini 3 models; lower values can make them repeat or loop.
-- `gemini-2.5-flash` (the model I first planned) is no longer offered to new accounts, so we tested the ones your key can use. See DESIGN_DECISIONS.md §11.
+- `gemini-2.5-flash` (the model I first planned) is no longer offered to new accounts. See DESIGN_DECISIONS.md §11.
 
 ### "Agentic RAG" vs plain RAG (the lab's section 15)
 Plain RAG *always* searches, even for "hi". Here **the LLM decides**: it searches only for MkDocs questions, it **rewrites** the question into a good search phrase (see the traces: "Give me the copyright line..." becomes `search_mkdocs_docs(query="copyright")`), and it can combine tools.
@@ -166,10 +172,18 @@ Plain RAG *always* searches, even for "hi". Here **the LLM decides**: it searche
 ## Step 5. Sample questions and traces (`run_samples.py`) → deliverables 5 and 7
 
 - Runs 7 questions that cover every required case: docs only, time only, both tools, no tool, plus a docs question with a screenshot and one question that is *not* in the docs (does it admit it?).
-- **`outputs/retrieval_samples.md`** (deliverable 5): for each question, the 4 chunks Chroma returned, with their cosine similarity, and the best screenshot. Notice the scores: on-topic questions get clearly higher similarity than "What's today's date?".
+- **`outputs/retrieval_samples.md`** (deliverable 5): for each question, the 4 chunks Chroma returned, with their cosine similarity, and the best screenshot.
 - **`outputs/agent_traces.md`** (deliverable 7): for each question, which tools the agent called, with which arguments, what came back, and the final answer.
 - **`outputs/agent_graph.png`** (deliverable 6): the picture of the graph.
 - It waits a few seconds between questions because the free tier allows only a few requests per minute.
+
+**What came out (9 Dec 2026), the points to remember:**
+- **7 of 7 questions used the right tools.** Docs → search; date → `get_time`; copyright → both; "Hi" → none.
+- **The LLM rewrites the search query:** "Give me the `copyright` line…" became `search_mkdocs_docs(query="copyright")`.
+- **For the shopping-cart question (not in the docs)** it searched twice with different words ("shopping cart", "ecommerce cart"), found nothing, and **said the docs don't cover it**. That's what we want: no invented MkDocs feature.
+- **Scores:** right chunks score 0.69–0.79; unrelated questions still reach 0.58–0.70. They overlap, so a fixed score can't tell "in the docs" from "not in the docs". The **LLM** reads the chunks and decides.
+- **Honest weak spot (screenshots):** with the raw question, `readthedocs.png` got attached to "GitHub Pages" (0.443) and "shopping cart" (0.452), just above the 0.42 threshold. Raising the threshold would also lose 3 of the 10 correct screenshots, so we kept 0.42 and wrote it down. Inside the agent, the shorter queries the LLM wrote didn't attach it.
+  - *If asked:* "Right screenshots score 0.43–0.52 and unrelated questions up to 0.45, so the groups overlap and one threshold can't separate them perfectly. 0.42 had the best measured accuracy (95%). To improve: a threshold per image, a margin between the 1st and 2nd image, or let the LLM decide from the caption."
 
 ---
 
@@ -180,6 +194,14 @@ Plain RAG *always* searches, even for "hi". Here **the LLM decides**: it searche
 - **How Streamlit works:** it **re-runs the whole script** on every click. So:
   - `@st.cache_resource` builds the agent **once** and reuses it (otherwise it would rebuild on every message).
   - `st.session_state` keeps the chat history and the `thread_id` between re-runs.
+
+**Tested (9 Dec 2026), and worth showing live to the TA:**
+1. Click *"How do I switch the mkdocs theme to dark mode?"*: one search, the color-mode menu screenshot, and the YAML.
+2. Click *"Give me the `copyright` line…"*: two 🔧 boxes (`get_time`, then the search) and `copyright: Copyright &copy; 2026 …`.
+3. Then type *"And how do I add the author name too?"*: it understands "too" from the earlier message (memory via `thread_id`), searches `site_author` and combines both.
+4. Open a 🔧 box to show the tool's raw result. "New conversation" starts a new `thread_id`, so the memory is empty again.
+
+The first start takes ~15 seconds (it loads LangChain and Chroma); after that, answers take a few seconds.
 
 ---
 

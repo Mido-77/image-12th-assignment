@@ -24,7 +24,7 @@ flowchart LR
     IMG["10 screenshots (.png)"] --> CI["gemini-embedding-2<br/>(multimodal)"] --> CIM[("Chroma: mkdocs_images_gemini<br/>cosine")]
   end
   subgraph online["Online: each question"]
-    U((user)) --> A["agent (Gemini Flash)"]
+    U((user)) --> A["agent (gemini-3.5-flash-lite)"]
     A -- tool call --> T1["search_mkdocs_docs"] --> CT & CIM
     A -- tool call --> T2["get_time"]
     T1 & T2 -- result --> A --> ANS((answer))
@@ -151,7 +151,29 @@ Two collections, because vectors from different models can't be compared: `mkdoc
 
 ## 5. Sample questions and retrieved context
 
-RESULTS_5
+Produced by `python run_samples.py`. **Full retrieved text of every chunk:** [outputs/retrieval_samples.md](outputs/retrieval_samples.md).
+The search here runs on the raw question with k = 4. (Inside the agent, the LLM writes its own search query; see §7.)
+
+| Question | Type | Top 4 chunks (section, cosine similarity) | Best screenshot (similarity) |
+|---|---|---|---|
+| How do I add a page to the navigation? | docs | **Writing your docs > Configure Pages and Navigation** (part 1: 0.736, part 2: 0.730); Configuration > nav (part 1: 0.703, part 2: 0.694) | multipage.png 0.413, not attached |
+| How do I deploy my documentation to GitHub Pages? | docs | **Deploying > GitHub Pages > Project Pages** 0.788; GitHub Pages 0.783; Organization and User Pages 0.763; Custom Domains 0.745 | readthedocs.png 0.443, attached ⚠ |
+| How do I switch the mkdocs theme to dark mode? | docs + screenshot | **Choosing your Theme > mkdocs** 0.772; Choosing your Theme 0.730; mkdocs (part 2) 0.713; Customizing > Using the docs_dir 0.693 | **color_mode_toggle_menu.png 0.518, attached** |
+| What's today's date? | time | (unrelated: Installation > Requirements 0.577 …) | site-name.png 0.319, not attached |
+| Give me the `copyright` line … with the current year | both | **Configuration > Project information > copyright** 0.736; mkdocs theme 0.694; … | mkdocs_theme_dark_mode.png 0.396, not attached |
+| Hi, what can you help me with? | none | (unrelated: User Guide 0.638 …) | search.png 0.338, not attached |
+| How do I add a shopping cart to my MkDocs site? | not in docs | (no right chunk: User Guide 0.697; Read the Docs 0.682 …) | readthedocs.png 0.452, attached ⚠ |
+
+**What the samples show:**
+- For docs questions, the **right section comes first**, and both parts of a long section come back together (k = 4 leaves room for that).
+- Each chunk starts with its **heading path** (e.g. `[Configuration > Project information > copyright]`), which the LLM uses to cite the page.
+- Related chunks score **0.69–0.79**; unrelated questions top out around **0.58–0.70**. The scores overlap, so a fixed cut-off
+  can't decide "is this in the docs?" on its own. That's why the **LLM** decides whether to search and whether the result answers the question.
+- ⚠ **Known limit of the screenshot threshold:** `readthedocs.png` was attached to two questions it doesn't help with
+  (0.443 and 0.452, just above 0.42). Right screenshots score 0.43–0.52, so the groups overlap. See
+  [DESIGN_DECISIONS.md §10](DESIGN_DECISIONS.md#10-screenshots-bonus-1--gemini-embedding-2-not-clip) for why 0.42 is still the best measured trade-off.
+  In the real agent run (§7), the LLM rewrote these questions into short queries ("deploy GitHub Pages", "shopping cart"),
+  and neither got a screenshot.
 
 ## 6. The agent
 
@@ -159,8 +181,8 @@ A LangGraph `StateGraph` over `MessagesState` (`agent.py`):
 
 ![Agent graph](outputs/agent_graph.png)
 
-- **`agent` node**: a Gemini Flash model with both tools bound (`bind_tools`) and a system prompt that says when to
-  use each tool. The model was chosen by measuring tool choice ([§11](DESIGN_DECISIONS.md#11-chat-model--see-resultsagentsmd)).
+- **`agent` node**: `gemini-3.5-flash-lite` with both tools bound (`bind_tools`) and a system prompt that says when to
+  use each tool. Chosen by measuring tool choice: 12/12 right tools and 14× faster than gemini-3.5-flash ([§11](DESIGN_DECISIONS.md#11-chat-model--gemini-35-flash-lite)).
 - **`tools_condition`**: if the model's reply contains a tool call, go to `tools`; otherwise end.
 - **`tools` node** (`ToolNode`): runs the Python function, returns a `ToolMessage`, and goes **back to the agent**.
   This loop lets the agent use several tools before answering.
@@ -171,7 +193,38 @@ A LangGraph `StateGraph` over `MessagesState` (`agent.py`):
 
 ## 7. Agent traces
 
-RESULTS_7
+Produced by `python run_samples.py` with `gemini-3.5-flash-lite`, each question in a new thread.
+**Full traces with every answer:** [outputs/agent_traces.md](outputs/agent_traces.md) (machine-readable: [agent_traces.json](outputs/agent_traces.json)).
+
+| # | Question | Expected | Tool calls (arguments) | Final answer (short) |
+|---|---|---|---|---|
+| 1 | How do I add a page to the navigation? | docs | `search_mkdocs_docs(query="add page to navigation")` | Add pages under `nav:` in `mkdocs.yml`, with YAML examples and sub-sections; cites *Configure Pages and Navigation* |
+| 2 | How do I deploy my documentation to GitHub Pages? | docs | `search_mkdocs_docs(query="deploy GitHub Pages")` | `mkdocs gh-deploy`; separate steps for Project Pages vs Organization/User Pages |
+| 3 | How do I switch the mkdocs theme to dark mode? | docs + screenshot | `search_mkdocs_docs(query="dark mode theme")` → screenshot `color_mode_toggle_menu.png` | `theme: color_mode: dark`, or `auto` + `user_color_mode_toggle: true` |
+| 4 | What's today's date? | time | `get_time(timezone="UTC")` | "Today's date is Wednesday, 9 December 2026." |
+| 5 | Give me the `copyright` line for my mkdocs.yml with the current year. | both | `get_time(timezone="UTC")`, then `search_mkdocs_docs(query="copyright")` | `copyright: Copyright &copy; 2026, Your Name`; cites *Project information > copyright* |
+| 6 | Hi, what can you help me with? | none | none | Lists what it can help with (install, config, writing, deploying) |
+| 7 | How do I add a shopping cart to my MkDocs site? | not in docs | `search_mkdocs_docs(query="shopping cart")`, `search_mkdocs_docs(query="ecommerce cart")` | Says the docs have **no** shopping-cart feature; suggests embedding a third-party widget |
+
+**Example of one full trace (question 5, both tools):**
+
+```text
+user      Give me the `copyright` line for my mkdocs.yml with the current year.
+agent  -> get_time({"timezone": "UTC"})
+tools  <- Wednesday 09 December 2026, 09:44:15 (UTC, UTC+0000)
+agent  -> search_mkdocs_docs({"query": "copyright"})
+tools  <- [Configuration > Project information > copyright] ...; [User Guide] ...; [... > site_author] ...; [Writing your docs > File layout] ...
+agent     According to the Configuration > Project information > copyright section ...
+          copyright: Copyright &copy; 2026, Your Name
+```
+
+**What the traces show:**
+- **7 of 7 used the expected tools.** The agent skipped tools for the greeting and used both tools when it needed both.
+- **The LLM rewrites the question** into a short search query ("Give me the `copyright` line…" → `"copyright"`).
+- **It retries with different words when the first search finds nothing** (question 7: "shopping cart" → "ecommerce cart"),
+  then says the docs don't cover it instead of making up an MkDocs feature. The third-party suggestions in that answer come
+  from the model's general knowledge, not the docs, and the answer makes that clear.
+- **Answers cite the section with a link** to mkdocs.org, built from the chunk's heading path and URL metadata.
 
 ## Bonus
 
@@ -181,4 +234,15 @@ RESULTS_7
 2. **Running application:** `streamlit run app.py`. A chat with example buttons, the tool calls (name, arguments,
    result) in fold-out boxes, the screenshots, and the answers.
 
-RESULTS_BONUS
+**The app running** (`streamlit run app.py`, tested on 9 December 2026):
+
+| Docs question + screenshot (bonus 1 in the app) | Both tools in one answer |
+|---|---|
+| ![App: dark mode question with screenshot](outputs/app_screenshot_docs.jpg) | ![App: copyright question calls get_time and search](outputs/app_screenshot_both_tools.jpg) |
+
+**Memory across turns:** the follow-up *"And how do I add the author name too?"* only makes sense after the copyright
+question. The agent understood it (thread memory through the checkpointer), searched `site_author`, and combined both settings:
+
+![App: follow-up question](outputs/app_screenshot_followup.jpg)
+
+Each 🔧 box opens to show the tool's result (e.g. `Wednesday 09 December 2026, 09:46:50 (UTC, UTC+0000)`).

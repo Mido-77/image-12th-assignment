@@ -21,7 +21,7 @@ CHROMA_DIR = ROOT / "chroma_db"
 TEXT_COLLECTION = "mkdocs_text"      # Gemini text embeddings of the guide chunks
 
 # --- Models ---
-CHAT_MODEL = os.getenv("GEMINI_CHAT_MODEL", "gemini-3.5-flash")   # chosen in experiments/run_agents.py
+CHAT_MODEL = os.getenv("GEMINI_CHAT_MODEL", "gemini-3.5-flash-lite")   # chosen in experiments/run_agents.py (12/12, fastest)
 EMBED_MODEL = os.getenv("GEMINI_EMBED_MODEL", "gemini-embedding-001")
 EMBED_DIMS = 3072   # full size. 768 is 4x smaller and lost only 1/36 questions at rank 1: worth it at millions
                     # of chunks, not for our 92 (1.1 MB). See experiments/results/retrieval.md, part 6.

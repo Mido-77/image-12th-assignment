@@ -1,6 +1,7 @@
 """Which chat model makes the best agent? Does it call the RIGHT tools?
 
     python experiments/run_agents.py [model ...]
+    python experiments/run_agents.py --report      # rewrite the report only
 
 Each question is labelled with the set of tools a good agent should call. A run is
 correct when the agent calls exactly that set (it may call a tool more than once).
@@ -30,7 +31,7 @@ CASES = [
     ("What is the capital of France?", set()),
     ("Thanks, that's all!", set()),
 ]
-MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-flash-lite"]
+MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-flash-lite"]   # 3.8: only 20 requests/day free
 PAUSE = 6   # seconds between questions (free-tier requests per minute)
 
 
@@ -57,16 +58,7 @@ def run_model(model):
     return rows
 
 
-if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
-    models = sys.argv[1:] or MODELS
-    path = RESULTS_DIR / "agents.json"
-    everything = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    for model in models:
-        print(f"\n{model}")
-        everything[model] = run_model(model)
-        path.write_text(json.dumps(everything, indent=2, ensure_ascii=False), encoding="utf-8")
-
+def write_report(everything):
     summary = []
     for model, rows in everything.items():
         ok = [r for r in rows if not r["error"]]
@@ -77,7 +69,10 @@ if __name__ == "__main__":
     md = ["# Chat model experiment: does the agent call the right tools?\n",
           f"{len(CASES)} questions, each labelled with the tools it needs "
           "(docs only, time only, both, none). Correct = exactly the expected set of tools.\n",
-          table(summary, ["Model", "right tools", "errors", "avg seconds per question"])]
+          table(summary, ["Model", "right tools", "errors", "avg seconds per question"]),
+          "\n`gemini-3.8-flash` was also a candidate but could not be measured: its free tier allows only "
+          "**20 requests per day** (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`), and one agent question "
+          "needs 2-3 model calls, so the run stalled on 429 errors after a few questions.\n"]
     for model, rows in everything.items():
         md += [f"\n## {model}\n", table(
             [{"question": r["question"], "expected": ", ".join(r["expected"]) or "none",
@@ -86,3 +81,15 @@ if __name__ == "__main__":
             ["question", "expected", "called", "ok", "s"])]
     (RESULTS_DIR / "agents.md").write_text("\n".join(md), encoding="utf-8")
     print("\nsaved experiments/results/agents.md")
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    path = RESULTS_DIR / "agents.json"
+    everything = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if sys.argv[1:] != ["--report"]:   # --report: rewrite agents.md from the saved JSON, no API calls
+        for model in sys.argv[1:] or MODELS:
+            print(f"\n{model}")
+            everything[model] = run_model(model)
+            path.write_text(json.dumps(everything, indent=2, ensure_ascii=False), encoding="utf-8")
+    write_report(everything)
