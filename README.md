@@ -1,6 +1,6 @@
 # MkDocs Guide Agent: Agentic RAG with LangGraph + Gemini
 
-| Student | ID |
+| Student Name | ID |
 |---|---|
 | **Mohamed Tarek Essam** | **232004026** |
 
