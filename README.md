@@ -1,5 +1,9 @@
 # MkDocs Guide Agent: Agentic RAG with LangGraph + Gemini
 
+| Student | ID |
+|---|---|
+| **Mohamed Tarek Essam** | **232004026** |
+
 Practice assignment of the *Agents & RAG* lab (Image Processing & Pattern Recognition, section 12).
 
 An agent that helps people use [MkDocs](https://github.com/mkdocs/mkdocs). It has two tools:
