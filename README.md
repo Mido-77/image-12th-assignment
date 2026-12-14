@@ -75,7 +75,7 @@ python experiments/run_agents.py      # chat models: right tools?
 | `app.py` | Streamlit chat app (bonus 2) |
 | `experiments/` | Labelled test set and the comparison scripts; results in `experiments/results/` |
 | `data/mkdocs/` | Snapshot of `docs/user-guide` and `docs/img` from the MkDocs repo (BSD-2 license, see `data/mkdocs/LICENSE`) |
-| `outputs/` | Generated: graph picture, retrieval samples, agent traces |
+| `outputs/` | Generated: graph picture, retrieval samples, agent traces, app screenshots |
 
 ---
 

@@ -5,10 +5,12 @@ langgraph==1.2.25
 langchain-core==1.9.2
 # Gemini chat model + Gemini embeddings (free API key from Google AI Studio)
 langchain-google-genai==4.5.4
+google-genai==3.7.0              # used directly for the screenshot embeddings (gemini-embedding-2)
 # Vector database (runs locally, saved to the chroma_db/ folder)
 chromadb==1.5.9
 langchain-chroma==1.2.0
-# Bonus 1: CLIP image embeddings (runs locally on the CPU, installs PyTorch)
+# Bonus 1: screenshots. CLIP (optional, IMAGE_EMBEDDER=clip) and the local models in the experiments
+# run on the CPU through sentence-transformers, which installs PyTorch
 sentence-transformers==6.3.0
 pillow==13.0.0
 # Bonus 2: web app
